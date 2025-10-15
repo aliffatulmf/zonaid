@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: Go ZIP Indonesia API
+  description: |
+    High-performance REST API for hierarchical Indonesian administrative regions (province, city/regency, district, village) and postal codes.
+    All responses are JSON. See https://github.com/aliffatulmf/zonaid for details.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /provinsi:
+    get:
+      summary: List all provinces
+      tags: [Provinsi]
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProvinsiList'
+        '405':
+          description: Method Not Allowed
+        '500':
+          description: Internal Server Error
+  /kota/{code}:
+    get:
+      summary: List all cities/regencies in a province
+      tags: [Kota]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 32
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseKotaList'
+        '405':
+          description: Method Not Allowed
+        '500':
+          description: Internal Server Error
+  /kecamatan/{code}:
+    get:
+      summary: List all districts in a city/regency
+      tags: [Kecamatan]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 3273
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseKecamatanList'
+        '405':
+          description: Method Not Allowed
+        '500':
+          description: Internal Server Error
+  /desa/{code}:
+    get:
+      summary: List all villages/subdistricts in a district
+      tags: [Desa]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 327301
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseDesaList'
+        '405':
+          description: Method Not Allowed
+        '500':
+          description: Internal Server Error
+components:
+  schemas:
+    Provinsi:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 32
+        name:
+          type: string
+          example: Jawa Barat
+    Kota:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 3273
+        name:
+          type: string
+          example: Bandung
+    Kecamatan:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 327301
+        name:
+          type: string
+          example: Cicendo
+    Desa:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 32730101
+        name:
+          type: string
+          example: Pasirkaliki
+        kodepos:
+          type: integer
+          example: 40171
+    ResponseProvinsiList:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Provinsi'
+    ResponseKotaList:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Kota'
+    ResponseKecamatanList:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Kecamatan'
+    ResponseDesaList:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Desa'
